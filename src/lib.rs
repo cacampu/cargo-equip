@@ -1030,6 +1030,7 @@ fn append_cargo_equip_mod(
     let mods_of = |pick: for<'a> fn(&'a BundledLib<'_>) -> &'a str| {
         libs.iter()
             .map(|lib| (lib.pseudo_extern_crate_name, pick(lib)))
+            .filter(|(_, content)| !content.trim().is_empty())
             .collect::<Vec<_>>()
     };
     let crate_mods = mods_of(|lib| &lib.crate_mod);
@@ -1077,9 +1078,11 @@ fn append_cargo_equip_mod(
     render_mods(code, &crate_mods)?;
     *code += "    }\n";
     *code += "\n";
-    *code += "    pub(crate) mod macros {\n";
-    render_mods(code, &macro_mods)?;
-    *code += "    }\n";
+    if !macro_mods.is_empty() {
+        *code += "    pub(crate) mod macros {\n";
+        render_mods(code, &macro_mods)?;
+        *code += "    }\n";
+    }
     *code += "\n";
     *code += "    pub(crate) mod prelude {";
     match root_crate {
@@ -1123,9 +1126,11 @@ fn append_cargo_equip_mod(
     }
     *code += "}\n";
     *code += "\n";
-    *code += "    mod preludes {\n";
-    render_mods(code, &prelude_mods)?;
-    *code += "    }\n";
+    if !prelude_mods.is_empty() {
+        *code += "    mod preludes {\n";
+        render_mods(code, &prelude_mods)?;
+        *code += "    }\n";
+    }
     *code += "}\n";
     Ok(())
 }

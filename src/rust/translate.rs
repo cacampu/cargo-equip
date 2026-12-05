@@ -511,6 +511,10 @@ impl<'opt> CodeEdit<'opt> {
             );
         }
 
+        if prelude.is_empty() {
+            return Ok(prelude);
+        }
+
         self.replacements.insert(
             {
                 let pos = if let Some(item) = items.first() {
