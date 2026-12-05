@@ -1234,8 +1234,15 @@ fn render_doc(
 
     if !notices.is_empty() {
         doc += "\n # License and Copyright Notices\n";
+        let mut grouped: BTreeMap<String, Vec<&cm::PackageId>> = BTreeMap::new();
         for (package_id, license_text) in notices {
-            doc += &format!("\n - `{}`\n\n", package_id.mask_path());
+            grouped.entry(license_text).or_default().push(package_id);
+        }
+        for (license_text, package_ids) in grouped {
+            for package_id in package_ids {
+                doc += &format!("\n - `{}`\n", package_id.mask_path());
+            }
+            doc += "\n";
             let backquotes = {
                 let (mut n, mut m) = (2, None);
                 for c in license_text.chars() {

@@ -118,9 +118,9 @@ fn users(package: &cm::Package, cache_dir: &Path) -> anyhow::Result<BTreeSet<Use
     if users.is_empty() {
         if let Some(repository) = &package.repository {
             if let Some(username) = repository.strip_prefix("https://github.com/") {
-                users.insert(User::Github(username.to_owned()));
+                users.insert(User::Github(username.split('/').next().unwrap_or(username).to_owned()));
             } else if let Some(username) = repository.strip_prefix("https://gitlab.com/") {
-                users.insert(User::GitlabCom(username.to_owned()));
+                users.insert(User::GitlabCom(username.split('/').next().unwrap_or(username).to_owned()));
             }
         }
     }
